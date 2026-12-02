@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Tarefas | Padrão Unimed</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --unimed-green: #00995D;
+            --unimed-dark: #004D33;
+            --unimed-light: #A6CE39;
+            --unimed-bg: #F2F7F5;
+            --unimed-surface: #FFFFFF;
+            --unimed-orange: #F47920;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--unimed-bg);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--unimed-dark) 0%, var(--unimed-green) 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 77, 51, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            background-color: var(--unimed-light);
+            color: var(--unimed-dark);
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .storage-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-header:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .btn-header.linked {
+            background: var(--unimed-light);
+            color: var(--unimed-dark);
+            border-color: var(--unimed-light);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--unimed-surface);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--unimed-dark);
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--unimed-bg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--unimed-dark);
+            margin-bottom: 0.4rem;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, select:focus { border-color: var(--unimed-green); }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--unimed-green);
+            color: white;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary:hover { background-color: var(--unimed-dark); }
+        .btn-primary:active { transform: scale(0.99); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-box {
+            background: var(--unimed-surface);
+            padding: 1rem 1.25rem;
+            border-radius: 14px;
+            border-left: 5px solid var(--unimed-green);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .stat-box.urgent { border-left-color: #DC2626; }
+        .stat-box.pending { border-left-color: var(--unimed-orange); }
+        .stat-box.done { border-left-color: var(--unimed-light); }
+
+        .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .stat-number { font-size: 1.6rem; font-weight: 700; color: var(--unimed-dark); margin-top: 2px; }
+
+        .filters-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+        .filter-group-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-right: 4px;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 1.5px solid var(--border-color);
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--unimed-green);
+            color: white;
+            border-color: var(--unimed-green);
+        }
+
+        .task-list { display: grid; gap: 1rem; }
+
+        .task-card {
+            background: white;
+            border-radius: 14px;
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .task-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 77, 51, 0.08); }
+        .task-card.completed { background: #F8FAFC; border-color: #CBD5E1; }
+
+        .task-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.75rem; }
+        .task-title { font-size: 1.05rem; font-weight: 700; color: var(--text-main); }
+        .task-card.completed .task-title { text-decoration: line-through; color: var(--text-muted); }
+
+        .badges-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+        .prio-critica { background: #FEE2E2; color: #B91C1C; }
+        .prio-alta { background: #FFEDD5; color: #C2410C; }
+        .prio-media { background: #FEF3C7; color: #B45309; }
+        .prio-baixa { background: #E0F2FE; color: #0369A1; }
+
+        .type-select-inline {
+            padding: 3px 8px !important;
+            border-radius: 6px !important;
+            font-size: 0.75rem !important;
+            font-weight: 700 !important;
+            width: auto !important;
+            cursor: pointer;
+            border: 1.5px solid transparent !important;
+        }
+
+        .type-acompanhar { background: #E0F2FE !important; color: #0369A1 !important; border-color: #BAE6FD !important; }
+        .type-solicitar { background: #F3E8FF !important; color: #7E22CE !important; border-color: #E9D5FF !important; }
+        .type-comprar { background: #FEF3C7 !important; color: #B45309 !important; border-color: #FDE68A !important; }
+        .type-manutencao { background: #FFEDD5 !important; color: #C2410C !important; border-color: #FED7AA !important; }
+
+        .task-meta { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.85rem; }
+        .meta-item { display: flex; align-items: center; gap: 5px; }
+        .people-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+
+        .person-chip {
+            background: var(--unimed-bg);
+            color: var(--unimed-dark);
+            border: 1px solid #CBE3DA;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .status-text {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .task-card.completed .status-text {
+            color: var(--unimed-green);
+        }
+
+        .btn-complete {
+            background-color: white;
+            color: var(--unimed-green);
+            border: 1.5px solid var(--unimed-green);
+            padding: 0.45rem 1rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-complete:hover {
+            background-color: var(--unimed-green);
+            color: white;
+        }
+
+        .btn-complete.is-done {
+            background-color: var(--unimed-green);
+            color: white;
+            border-color: var(--unimed-green);
+        }
+
+        .btn-complete.is-done:hover {
+            background-color: var(--unimed-dark);
+            border-color: var(--unimed-dark);
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #94A3B8;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-delete:hover { background: #FEE2E2; color: #DC2626; }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            background: white;
+            border-radius: 14px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .sync-status {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.9);
+            margin-top: 2px;
+        }
+
+        .type-outro { background: #E2E8F0 !important; color: #334155 !important; border-color: #CBD5E1 !important; }
+        .outro-input { margin-top: 0.5rem; }
+        .sistema-chip { background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; padding: 2px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
+        .badge-overdue { background: #DC2626; color: white; }
+        .badge-today { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+        .task-card.overdue { border-left: 5px solid #DC2626; }
+        .toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .toolbar input[type="text"] { flex: 1 1 220px; width: auto; }
+        .toolbar select { width: auto; flex: 0 0 auto; max-width: 190px; }
+        .btn-secondary { display: none; width: 100%; background: white; color: var(--text-muted); border: 1.5px solid var(--border-color); padding: 0.7rem; border-radius: 10px; font-weight: 600; cursor: pointer; margin-top: 0.5rem; }
+        .btn-edit { background: none; border: none; color: #94A3B8; cursor: pointer; font-size: 1rem; padding: 2px 8px; border-radius: 6px; }
+        .btn-edit:hover { background: #E0F2FE; color: #0369A1; }
+        .btn-header:focus-visible, .filter-btn:focus-visible, .btn-complete:focus-visible, .btn-primary:focus-visible { outline: 3px solid var(--unimed-light); outline-offset: 2px; }
+
+        details.timeline { margin: 0 0 1rem; border: 1px solid var(--border-color); border-radius: 10px; background: #FAFCFB; }
+        details.timeline summary { cursor: pointer; padding: 0.55rem 0.8rem; font-size: 0.82rem; font-weight: 700; color: var(--unimed-dark); }
+        .tl-list { list-style: none; margin: 0; padding: 0 0.8rem 0.4rem; max-height: 220px; overflow-y: auto; }
+        .tl-list li { display: flex; gap: 10px; font-size: 0.82rem; padding: 5px 0 5px 12px; border-left: 3px solid var(--unimed-green); margin-bottom: 4px; }
+        .tl-list li.auto { border-left-color: #CBD5E1; color: var(--text-muted); }
+        .tl-time { font-weight: 700; white-space: nowrap; color: var(--unimed-dark); }
+        .tl-list li.auto .tl-time { color: var(--text-muted); }
+        .tl-add { display: flex; gap: 6px; padding: 0.5rem 0.8rem 0.8rem; }
+        .tl-add button { background: var(--unimed-green); color: white; border: none; border-radius: 10px; padding: 0 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .tl-add button:hover { background: var(--unimed-dark); }
+
+        .env-banner { background: #FEF3C7; color: #92400E; padding: 0.7rem 1.5rem; font-size: 0.88rem; border-bottom: 1px solid #FDE68A; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 1000; }
+        .modal { background: white; border-radius: 16px; padding: 1.5rem; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .modal h3 { color: var(--unimed-dark); margin-bottom: 0.75rem; }
+        .modal-body { font-size: 0.92rem; color: var(--text-main); }
+        .modal-body p { margin-bottom: 0.6rem; }
+        .modal textarea { width: 100%; margin-top: 0.6rem; padding: 0.6rem; border: 1.5px solid var(--border-color); border-radius: 10px; font-family: monospace; font-size: 0.78rem; }
+        .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 1.1rem; }
+        .mbtn { padding: 0.55rem 1rem; border-radius: 8px; border: 1.5px solid var(--border-color); background: white; font-weight: 600; cursor: pointer; }
+        .mbtn.primary { background: var(--unimed-green); color: white; border-color: var(--unimed-green); }
+        .mbtn.danger { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+        .toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: var(--unimed-dark); color: white; padding: 0.7rem 1.2rem; border-radius: 10px; font-size: 0.88rem; z-index: 1100; box-shadow: 0 8px 24px rgba(0,0,0,0.25); max-width: 90vw; }
+        .toast.erro { background: #B91C1C; }
+    </style>
+</head>
+<body>
+
+<div id="envBanner" class="env-banner" style="display:none">
+    ⚠️ Esta página está rodando dentro de uma pré-visualização/iframe, onde o navegador bloqueia downloads e a gravação automática de arquivos.
+    Salve o arquivo .html no seu computador e abra-o diretamente no <strong>Chrome</strong> ou <strong>Edge</strong>.
+</div>
+
+<header>
+    <div class="brand">
+        <span class="brand-badge">UNIMED</span>
+        <div>
+            <h1>Painel de Gestão de Tarefas & Projetos</h1>
+            <div class="sync-status" id="syncStatus">Armazenamento local ativo (navegador)</div>
+        </div>
+    </div>
+    <div class="storage-controls">
+        <button type="button" class="btn-header" id="btnLinkCsv" onclick="alternarVinculo()" title="Grava automaticamente cada alteração em um arquivo .csv (Chrome/Edge)">
+            📂 Vincular CSV (Auto-salvar)
+        </button>
+        <button type="button" class="btn-header" onclick="exportarCsv()" title="Baixar todas as tarefas em CSV (abre no Excel)">
+            ⬇️ Exportar CSV
+        </button>
+        <button type="button" class="btn-header" onclick="abrirImportar()" title="Importar tarefas de um CSV">
+            ⬆️ Importar CSV
+        </button>
+    </div>
+</header>
+
+<div class="container">
+    <aside class="card">
+        <div class="card-title">
+            <span id="formTitle">Nova Tarefa</span>
+            <span style="font-size: 0.8rem; color: var(--unimed-green);">+ Adicionar</span>
+        </div>
+
+        <form id="taskForm">
+            <div class="form-group">
+                <label for="title">Descrição da Tarefa *</label>
+                <input type="text" id="title" placeholder="Ex: Reunião de alinhamento assistencial" required>
+            </div>
+
+            <div class="form-group">
+                <label for="sistema">Sistema / Plataforma</label>
+                <select id="sistema" onchange="toggleOutro('sistema')">
+                    <option value="">— Nenhum / não se aplica —</option>
+                    <option>Pirâmide</option><option>GLPI</option><option>Conecta GP</option>
+                    <option>Predict</option><option>Fix</option><option>MV</option>
+                    <option>Previva</option><option>Amplimed</option><option>Excel</option>
+                    <option value="__outro__">✏️ Outro (preencher)</option>
+                </select>
+                <input type="text" id="sistemaOutro" class="outro-input" placeholder="Informe o sistema / plataforma" style="display:none">
+            </div>
+
+            <div class="form-group">
+                <label for="taskType">Tipo de Tarefa *</label>
+                <select id="taskType" onchange="toggleOutro('taskType')">
+                    <option value="Acompanhar">👁️ Acompanhar</option>
+                    <option value="Solicitar">📩 Solicitar</option>
+                    <option value="Comprar">🛒 Comprar</option>
+                    <option value="Manutenção">🛠️ Manutenção</option>
+                    <option value="__outro__">✏️ Outro (preencher)</option>
+                </select>
+                <input type="text" id="taskTypeOutro" class="outro-input" placeholder="Informe o tipo da tarefa" style="display:none">
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Urgência *</label>
+                <select id="priority" required>
+                    <option value="urgente">🔴 Urgente</option>
+                    <option value="moderada" selected>🟠 Moderada</option>
+                    <option value="baixa">🔵 Baixa</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="location">Local / Setor</label>
+                <input type="text" id="location" placeholder="Ex: Sede Administrativa / Sala 04">
+            </div>
+
+            <div class="form-group">
+                <label for="date">Data Limite</label>
+                <input type="date" id="date">
+            </div>
+
+            <div class="form-group">
+                <label for="people">Pessoas Envolvidas (separe por vírgula)</label>
+                <input type="text" id="people" placeholder="Ex: Dra. Ana, Carlos, Equipe TI">
+            </div>
+
+            <div class="form-group">
+                <label for="note">Atualização (opcional, entra na timeline com data e hora)</label>
+                <input type="text" id="note" placeholder="Ex: Aguardando retorno do fornecedor">
+            </div>
+
+            <button type="submit" class="btn-primary" id="btnSubmit">Cadastrar Tarefa</button>
+            <button type="button" class="btn-secondary" id="btnCancelEdit">Cancelar edição</button>
+        </form>
+    </aside>
+
+    <main>
+        <div class="stats-grid">
+            <div class="stat-box"><div class="stat-label">Total de Tarefas</div><div class="stat-number" id="statTotal">0</div></div>
+            <div class="stat-box urgent"><div class="stat-label">Urgentes Pendentes</div><div class="stat-number" id="statUrgent">0</div></div>
+            <div class="stat-box pending"><div class="stat-label">Pendentes</div><div class="stat-number" id="statPending">0</div></div>
+            <div class="stat-box done"><div class="stat-label">Concluídas</div><div class="stat-number" id="statDone">0</div></div>
+        </div>
+
+        <div class="filters-bar">
+            <div class="toolbar">
+                <input type="text" id="searchInput" placeholder="🔍 Buscar por descrição, local, sistema ou pessoa..." aria-label="Buscar tarefas">
+                <select id="filtroTipo" aria-label="Filtrar por tipo"></select>
+                <select id="filtroSistema" aria-label="Filtrar por sistema"></select>
+                <select id="sortSelect" aria-label="Ordenar tarefas">
+                    <option value="recentes">Ordenar: mais recentes</option>
+                    <option value="urgencia">Ordenar: urgência</option>
+                    <option value="data">Ordenar: data limite</option>
+                </select>
+            </div>
+            <div class="filters">
+                <span class="filter-group-label">Status / Urgência:</span>
+                <button class="filter-btn active" onclick="setStatusFilter('todas', this)">Todas</button>
+                <button class="filter-btn" onclick="setStatusFilter('urgente', this)">🔴 Urgentes</button>
+                <button class="filter-btn" onclick="setStatusFilter('moderada', this)">🟠 Moderadas</button>
+                <button class="filter-btn" onclick="setStatusFilter('baixa', this)">🔵 Baixas</button>
+                <button class="filter-btn" onclick="setStatusFilter('pendentes', this)">⏳ Pendentes</button>
+                <button class="filter-btn" onclick="setStatusFilter('concluidas', this)">✅ Concluídas</button>
+                <button class="filter-btn" onclick="setStatusFilter('atrasadas', this)">⚠️ Atrasadas</button>
+            </div>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+    </main>
+</div>
+
+<script>
+    // ====== Constantes ======
+    const LS_TASKS = 'unimed_tasks';
+    const SISTEMAS = ['Pirâmide', 'GLPI', 'Conecta GP', 'Predict', 'Fix', 'MV', 'Previva', 'Amplimed', 'Excel'];
+    const TIPOS = ['Acompanhar', 'Solicitar', 'Comprar', 'Manutenção'];
+    const typeClasses = {
+        'Acompanhar': 'type-acompanhar', 'Solicitar': 'type-solicitar',
+        'Comprar': 'type-comprar', 'Manutenção': 'type-manutencao'
+    };
+    const urgencias = {
+        urgente: { text: 'Urgente', class: 'prio-critica', ordem: 0 },
+        moderada: { text: 'Moderada', class: 'prio-alta', ordem: 1 },
+        baixa: { text: 'Baixa', class: 'prio-baixa', ordem: 2 }
+    };
+    // Valores antigos (matriz urgência x importância) convertidos para a nova escala
+    const urgenciaLegada = { critica: 'urgente', alta: 'moderada', media: 'urgente', baixa: 'baixa' };
+    const COLUNAS = ['ID', 'Descrição', 'Sistema', 'Tipo', 'Urgência', 'Local / Setor', 'Data Limite',
+        'Pessoas', 'Status', 'Concluída em', 'Criada em', 'Timeline'];
+
+    // ====== Utilitários ======
+    const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const p2 = n => String(n).padStart(2, '0');
+
+    function hojeLocal() {
+        const d = new Date();
+        return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    }
+    function agoraIso() {
+        const d = new Date();
+        return `${hojeLocal()}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+    }
+    function fmtTs(iso) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || '');
+        return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : (iso || '');
+    }
+    function parseTsBR(s) {
+        const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})[ ,]+(\d{1,2}):(\d{2})/.exec(s || '');
+        return m ? `${m[3]}-${p2(m[2])}-${p2(m[1])}T${p2(m[4])}:${m[5]}` : (s || '');
+    }
+    function formatDate(dateStr) {
+        const iso = normalizarData(dateStr);
+        if (!iso) return 'Sem data definida';
+        const [y, m, d] = iso.split('-');
+        return `${d}/${m}/${y}`;
+    }
+    // Aceita texto AAAA-MM-DD, DD/MM/AAAA, ISO com hora, Date ou timestamp; devolve AAAA-MM-DD ou ''
+    function normalizarData(v) {
+        if (v == null || v === '') return '';
+        if (v instanceof Date) return isNaN(v) ? '' : `${v.getFullYear()}-${p2(v.getMonth() + 1)}-${p2(v.getDate())}`;
+        if (typeof v === 'number') return normalizarData(new Date(v));
+        const t = String(v).trim();
+        let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+        if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+        m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t);
+        return m ? `${m[3]}-${p2(m[2])}-${p2(m[1])}` : '';
+    }
+    const parseDataBR = s => normalizarData(s);
+    function parseUrgencia(v) {
+        const n = norm(v);
+        if (urgencias[n]) return n;
+        if (urgenciaLegada[n]) return urgenciaLegada[n];
+        for (const k in urgencias) if (norm(urgencias[k].text) === n) return k;
+        return 'moderada';
+    }
+    function novoId() {
+        let id = Date.now();
+        while (tasks.some(t => t.id === id)) id++;
+        return id;
+    }
+
+    function normalizarTarefa(t) {
+        return {
+            id: t.id,
+            title: String(t.title || 'Sem título'),
+            sistema: String(t.sistema || '').trim(),
+            type: String(t.type || '').trim() || 'Acompanhar',
+            priority: parseUrgencia(t.priority),
+            location: t.location || '',
+            date: normalizarData(t.date),
+            people: Array.isArray(t.people) ? t.people.map(String) : [],
+            completed: typeof t.completed === 'boolean' ? t.completed : (t.progress === 100),
+            completedAt: t.completedAt || null,
+            createdAt: t.createdAt || '',
+            timeline: Array.isArray(t.timeline)
+                ? t.timeline.filter(e => e && e.txt).map(e => ({ ts: String(e.ts || ''), txt: String(e.txt) }))
+                : []
+        };
+    }
+
+    function addTimeline(task, txt, auto = true) {
+        task.timeline.push({ ts: agoraIso(), txt: (auto ? '⚙ ' : '') + txt });
+    }
+
+    // ====== Estado ======
+    let tasks = [];
+    try { tasks = (JSON.parse(localStorage.getItem(LS_TASKS)) || []).map(normalizarTarefa); } catch (e) { tasks = []; }
+    tasks.forEach(t => { if (t.id == null) t.id = novoId(); });
+    let statusFilter = 'todas', tipoFilter = 'todos', sistemaFilter = 'todos';
+    let searchTerm = '', sortMode = 'recentes', editingId = null;
+    let fileHandle = null, linkAtivo = false, filaGravacao = Promise.resolve();
+    const timelinesAbertas = new Set();
+
+    // ====== Modal e aviso (substituem alert/confirm, que são bloqueados em pré-visualizações) ======
+    function toast(msg, tipo) {
+        const t = document.createElement('div');
+        t.className = 'toast' + (tipo === 'erro' ? ' erro' : '');
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 4200);
+    }
+
+    function abrirModal({ titulo, html = '', botoes = [{ label: 'OK', valor: true, primary: true }], aoAbrir }) {
+        return new Promise(resolve => {
+            const ov = document.createElement('div');
+            ov.className = 'modal-overlay';
+            ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+                <h3>${escapeHtml(titulo)}</h3><div class="modal-body">${html}</div>
+                <div class="modal-actions">${botoes.map((b, i) =>
+                    `<button type="button" class="mbtn ${b.primary ? 'primary' : ''} ${b.danger ? 'danger' : ''}" data-i="${i}">${escapeHtml(b.label)}</button>`).join('')}</div>
+            </div>`;
+            const onKey = e => { if (e.key === 'Escape') fechar(null); };
+            const fechar = valor => {
+                const ta = ov.querySelector('textarea');
+                const texto = ta ? ta.value : '';
+                document.removeEventListener('keydown', onKey);
+                ov.remove();
+                resolve({ valor, texto });
+            };
+            ov.addEventListener('click', e => {
+                if (e.target === ov) return fechar(null);
+                const b = e.target.closest('.mbtn');
+                if (b) fechar(botoes[b.dataset.i].valor);
+            });
+            document.addEventListener('keydown', onKey);
+            document.body.appendChild(ov);
+            if (aoAbrir) aoAbrir(ov);
+        });
+    }
+
+    async function confirmar(msg, okLabel = 'Confirmar') {
+        const r = await abrirModal({
+            titulo: 'Confirmação', html: `<p>${escapeHtml(msg)}</p>`,
+            botoes: [{ label: 'Cancelar', valor: false }, { label: okLabel, valor: true, primary: true, danger: true }]
+        });
+        return r.valor === true;
+    }
+
+    // ====== CSV ======
+    function csvEsc(v) {
+        v = String(v ?? '');
+        return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+
+    function tarefasParaCsv() {
+        const linhas = [COLUNAS.map(csvEsc).join(';')];
+        tasks.forEach(t => {
+            linhas.push([
+                t.id, t.title, t.sistema, t.type, urgencias[t.priority].text, t.location,
+                t.date ? formatDate(t.date) : '', t.people.join(', '),
+                t.completed ? 'Concluída' : 'Pendente', fmtTs(t.completedAt), fmtTs(t.createdAt),
+                t.timeline.map(e => `${fmtTs(e.ts)} – ${e.txt.replace(/\s*[\r\n]+\s*/g, ' ')}`).join('\n')
+            ].map(csvEsc).join(';'));
+        });
+        return '\uFEFF' + linhas.join('\r\n') + '\r\n'; // BOM: o Excel reconhece acentos
+    }
+
+    function parseCSV(text) {
+        text = text.replace(/^\uFEFF/, '');
+        const primeira = text.split(/\r?\n/)[0] || '';
+        const delim = primeira.split(';').length >= primeira.split(',').length ? ';' : ',';
+        const rows = [];
+        let row = [], cell = '', q = false;
+        for (let i = 0; i < text.length; i++) {
+            const c = text[i];
+            if (q) {
+                if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+                else cell += c;
+            } else if (c === '"') q = true;
+            else if (c === delim) { row.push(cell); cell = ''; }
+            else if (c === '\n' || c === '\r') {
+                if (c === '\r' && text[i + 1] === '\n') i++;
+                row.push(cell); cell = '';
+                if (row.some(x => x.trim() !== '')) rows.push(row);
+                row = [];
+            } else cell += c;
+        }
+        row.push(cell);
+        if (row.some(x => x.trim() !== '')) rows.push(row);
+        return rows;
+    }
+
+    function csvParaTarefas(text) {
+        const rows = parseCSV(text);
+        if (rows.length < 2) throw new Error('Arquivo sem dados.');
+        const hdr = rows[0].map(norm);
+        const ix = n => hdr.findIndex(h => h === n || h.startsWith(n));
+        const c = {
+            id: hdr.indexOf('id'), desc: ix('descricao'), sis: ix('sistema'), tipo: ix('tipo'),
+            urg: ix('urgencia'), loc: ix('local'), data: ix('data'), pes: ix('pessoas'),
+            st: ix('status'), conc: ix('concluida'), cria: ix('criada'), tl: ix('timeline')
+        };
+        if (c.desc < 0) throw new Error('Cabeçalho inválido: coluna "Descrição" não encontrada.');
+        const get = (r, i) => (i >= 0 && r[i] != null ? r[i].trim() : '');
+        const usados = new Set();
+        const out = [];
+        rows.slice(1).forEach(r => {
+            const title = get(r, c.desc);
+            if (!title) return;
+            let id = parseInt(get(r, c.id), 10);
+            if (!id || usados.has(id)) { id = Date.now() + out.length; while (usados.has(id)) id++; }
+            usados.add(id);
+            const timeline = get(r, c.tl).split(/\r?\n/).filter(Boolean).reduce((acc, ln) => {
+                const m = /^(\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}) [–-] (.*)$/.exec(ln);
+                if (m) acc.push({ ts: parseTsBR(m[1]), txt: m[2] });
+                else if (acc.length) acc[acc.length - 1].txt += ' ' + ln;
+                else acc.push({ ts: agoraIso(), txt: ln });
+                return acc;
+            }, []);
+            const concluida = norm(get(r, c.st)).startsWith('conclu');
+            out.push(normalizarTarefa({
+                id, title, sistema: get(r, c.sis), type: get(r, c.tipo), priority: get(r, c.urg),
+                location: get(r, c.loc), date: parseDataBR(get(r, c.data)),
+                people: get(r, c.pes).split(/[,;]/).map(s => s.trim()).filter(Boolean),
+                completed: concluida, completedAt: concluida ? (parseTsBR(get(r, c.conc)) || null) : null,
+                createdAt: parseTsBR(get(r, c.cria)), timeline
+            }));
+        });
+        return out;
+    }
+
+    // ====== Exportar / Importar ======
+    function exportarCsv() {
+        const csv = tarefasParaCsv();
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const podeSalvar = 'showSaveFilePicker' in window;
+        let arquivo = null;
+        try { arquivo = new File([blob], 'tarefas.csv', { type: 'text/csv' }); } catch (e) {}
+        const podeCompartilhar = !!(arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] }));
+        const opc = (id, label) => `<button type="button" class="mbtn" id="${id}" style="margin:0 6px 6px 0">${label}</button>`;
+
+        abrirModal({
+            titulo: 'Exportar CSV',
+            html: `<p><strong>${tasks.length}</strong> tarefa(s) prontas. Escolha como salvar:</p>
+                <div>${podeSalvar ? opc('expSalvar', '💾 Salvar como...') : ''}${opc('expBaixar', '⬇️ Baixar')}${opc('expCopiar', '📋 Copiar conteúdo')}${podeCompartilhar ? opc('expShare', '📤 Compartilhar') : ''}</div>
+                <p id="expStatus" style="font-weight:600;min-height:1.2em"></p>
+                <p style="font-size:.82rem;color:var(--text-muted)">O download não iniciou? <a id="expLink" href="${url}" download="tarefas.csv"><strong>Clique neste link</strong></a>. Se nada funcionar, use "Copiar conteúdo" e cole em um arquivo <strong>tarefas.csv</strong> (Bloco de Notas).</p>
+                <textarea id="expTexto" rows="5" readonly></textarea>`,
+            botoes: [{ label: 'Fechar', valor: null, primary: true }],
+            aoAbrir: ov => {
+                const $ = s => ov.querySelector(s);
+                const status = (msg, erro) => { const el = $('#expStatus'); el.textContent = msg; el.style.color = erro ? '#B91C1C' : 'var(--unimed-green)'; };
+                $('#expTexto').value = csv;
+
+                if (podeSalvar) $('#expSalvar').addEventListener('click', async () => {
+                    try {
+                        const h = await window.showSaveFilePicker({
+                            suggestedName: 'tarefas.csv',
+                            types: [{ description: 'Planilha CSV', accept: { 'text/csv': ['.csv'] } }]
+                        });
+                        const w = await h.createWritable();
+                        await w.write(csv);
+                        await w.close();
+                        status(`✅ Arquivo "${h.name}" salvo com sucesso.`);
+                    } catch (err) {
+                        if (err.name !== 'AbortError') status('Não foi possível salvar: ' + err.message + '. Tente "Baixar" ou "Copiar".', true);
+                    }
+                });
+
+                $('#expBaixar').addEventListener('click', () => {
+                    try {
+                        const a = document.createElement('a');
+                        a.href = url; a.download = 'tarefas.csv';
+                        document.body.appendChild(a); a.click(); a.remove();
+                        status('Download solicitado. Se nada apareceu, use o link abaixo ou "Copiar conteúdo".');
+                    } catch (err) { status('Download bloqueado: ' + err.message, true); }
+                });
+
+                $('#expCopiar').addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(csv);
+                        status('✅ Conteúdo copiado. Cole em um arquivo tarefas.csv.');
+                    } catch (e) {
+                        const ta = $('#expTexto');
+                        ta.removeAttribute('readonly'); ta.focus(); ta.select();
+                        let ok = false;
+                        try { ok = document.execCommand('copy'); } catch (e2) {}
+                        ta.setAttribute('readonly', '');
+                        status(ok ? '✅ Conteúdo copiado.' : 'Selecione o texto da caixa abaixo e copie com Ctrl+C.', !ok);
+                    }
+                });
+
+                if (podeCompartilhar) $('#expShare').addEventListener('click', async () => {
+                    try { await navigator.share({ files: [arquivo], title: 'Tarefas' }); status('✅ Compartilhado.'); }
+                    catch (err) { if (err.name !== 'AbortError') status('Não foi possível compartilhar: ' + err.message, true); }
+                });
+            }
+        }).then(() => setTimeout(() => URL.revokeObjectURL(url), 60000));
+    }
+
+    async function abrirImportar() {
+        const r = await abrirModal({
+            titulo: 'Importar CSV',
+            html: '<p>Selecione um arquivo <strong>.csv</strong> exportado por este painel, ou cole o conteúdo abaixo.</p>' +
+                '<input type="file" id="impFile" accept=".csv,.txt,text/csv">' +
+                '<textarea id="impTexto" rows="7" placeholder="Ou cole aqui o conteúdo do CSV..."></textarea>' +
+                '<p style="margin-top:.6rem;font-size:.8rem;color:var(--text-muted)"><strong>Substituir</strong> apaga as tarefas atuais. <strong>Mesclar</strong> adiciona apenas as que ainda não existem.</p>',
+            botoes: [
+                { label: 'Cancelar', valor: null },
+                { label: 'Mesclar', valor: 'mesclar' },
+                { label: 'Substituir', valor: 'substituir', primary: true }
+            ],
+            aoAbrir: ov => {
+                ov.querySelector('#impFile').addEventListener('change', e => {
+                    const f = e.target.files[0];
+                    if (!f) return;
+                    const ler = enc => {
+                        const rd = new FileReader();
+                        rd.onload = () => {
+                            if (enc === 'UTF-8' && rd.result.includes('\uFFFD')) return ler('windows-1252');
+                            ov.querySelector('#impTexto').value = rd.result;
+                        };
+                        rd.readAsText(f, enc);
+                    };
+                    ler('UTF-8');
+                });
+            }
+        });
+        if (!r.valor) return;
+        try {
+            const lista = csvParaTarefas(r.texto);
+            if (!lista.length) { toast('Nenhuma tarefa válida encontrada no CSV.', 'erro'); return; }
+            if (r.valor === 'substituir') {
+                tasks = lista;
+                tasks.forEach(t => addTimeline(t, 'Importada via CSV'));
+                toast(`${lista.length} tarefa(s) importadas (dados substituídos).`);
+            } else {
+                const ids = new Set(tasks.map(t => t.id));
+                const novas = lista.filter(t => !ids.has(t.id));
+                novas.forEach(t => addTimeline(t, 'Importada via CSV'));
+                tasks = [...novas, ...tasks];
+                toast(`${novas.length} nova(s) tarefa(s) adicionada(s); ${lista.length - novas.length} já existiam.`);
+            }
+            saveTasks();
+        } catch (err) {
+            toast('Erro ao ler o CSV: ' + err.message, 'erro');
+        }
+    }
+
+    // ====== Vínculo com arquivo CSV (gravação automática) ======
+    const abrirDB = () => new Promise((res, rej) => {
+        const r = indexedDB.open('unimed_tarefas', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+    });
+    async function idbOp(modo, fn) {
+        const db = await abrirDB();
+        return new Promise((res, rej) => {
+            const tx = db.transaction('kv', modo);
+            const req = fn(tx.objectStore('kv'));
+            tx.oncomplete = () => res(req.result);
+            tx.onerror = () => rej(tx.error);
+        });
+    }
+
+    function setVinculoUI(estado) {
+        const btn = document.getElementById('btnLinkCsv');
+        const st = document.getElementById('syncStatus');
+        btn.classList.toggle('linked', estado === 'ativo');
+        if (estado === 'ativo') {
+            btn.textContent = `✅ Vinculado: ${fileHandle.name}`;
+            st.textContent = `Gravação automática ativa em "${fileHandle.name}"`;
+        } else if (estado === 'reconectar') {
+            btn.textContent = `🔄 Reconectar ${fileHandle.name}`;
+            st.textContent = 'Clique em "Reconectar" para autorizar novamente a gravação automática';
+        } else {
+            btn.textContent = '📂 Vincular CSV (Auto-salvar)';
+            st.textContent = 'Armazenamento local ativo (navegador)';
+        }
+    }
+
+    function gravarNoArquivoVinculado(avisar = false) {
+        filaGravacao = filaGravacao.then(async () => {
+            if (!fileHandle || !linkAtivo) return;
+            try {
+                const conteudo = tarefasParaCsv();
+                const w = await fileHandle.createWritable();
+                await w.write(conteudo);
+                await w.close();
+                // Verificação: lê o arquivo de volta e confere o tamanho
+                const esperado = new TextEncoder().encode(conteudo).length;
+                const real = (await fileHandle.getFile()).size;
+                if (real !== esperado) throw new Error(`tamanho gravado (${real}) difere do esperado (${esperado})`);
+                document.getElementById('syncStatus').textContent =
+                    `✅ Salvo em "${fileHandle.name}": ${tasks.length} tarefa(s), ${real} bytes, às ${new Date().toLocaleTimeString('pt-BR')}`;
+                if (avisar) toast('Arquivo CSV atualizado.');
+            } catch (err) {
+                console.error('Falha ao gravar:', err);
+                linkAtivo = false;
+                setVinculoUI('reconectar');
+                toast('Falha ao gravar no arquivo: ' + err.message, 'erro');
+            }
+        });
+        return filaGravacao;
+    }
+
+    async function alternarVinculo() {
+        if (fileHandle && !linkAtivo) {
+            try {
+                if (await fileHandle.requestPermission({ mode: 'readwrite' }) === 'granted') {
+                    linkAtivo = true; setVinculoUI('ativo');
+                    await gravarNoArquivoVinculado(true);
+                    return;
+                }
+            } catch (e) { console.error(e); }
+        } else if (fileHandle && linkAtivo) {
+            const r = await abrirModal({
+                titulo: 'Arquivo vinculado',
+                html: `<p>Sincronizando com <strong>${escapeHtml(fileHandle.name)}</strong>. Cada alteração é gravada automaticamente.</p>`,
+                botoes: [{ label: 'Fechar', valor: null }, { label: 'Desvincular', valor: 'des', danger: true },
+                         { label: 'Salvar agora', valor: 'salvar', primary: true }]
+            });
+            if (r.valor === 'salvar') await gravarNoArquivoVinculado(true);
+            if (r.valor === 'des') {
+                fileHandle = null; linkAtivo = false;
+                try { await idbOp('readwrite', s => s.delete('handle')); } catch (e) {}
+                setVinculoUI('off');
+            }
+            return;
+        }
+        await vincularArquivo();
+    }
+
+    async function vincularArquivo() {
+        if (!('showSaveFilePicker' in window)) {
+            await abrirModal({ titulo: 'Navegador não suportado',
+                html: '<p>A gravação automática exige <strong>Chrome</strong> ou <strong>Edge</strong>. Use "Exportar CSV" e "Importar CSV" para salvar e restaurar manualmente.</p>' });
+            return;
+        }
+        try {
+            const handle = await window.showSaveFilePicker({
+                suggestedName: 'tarefas.csv',
+                types: [{ description: 'Planilha CSV', accept: { 'text/csv': ['.csv'] } }]
+            });
+            try {
+                const texto = await (await handle.getFile()).text();
+                if (texto.trim()) {
+                    const existentes = csvParaTarefas(texto);
+                    if (existentes.length) {
+                        const r = await abrirModal({
+                            titulo: 'O arquivo já possui dados',
+                            html: `<p>"${escapeHtml(handle.name)}" contém <strong>${existentes.length}</strong> tarefa(s).</p><p>O que deseja fazer?</p>`,
+                            botoes: [{ label: 'Cancelar', valor: null },
+                                     { label: 'Sobrescrever com meus dados', valor: 'sobrescrever' },
+                                     { label: 'Carregar do arquivo', valor: 'carregar', primary: true }]
+                        });
+                        if (!r.valor) return;
+                        if (r.valor === 'carregar') tasks = existentes;
+                    }
+                }
+            } catch (e) { /* arquivo vazio/inválido: será sobrescrito */ }
+            fileHandle = handle; linkAtivo = true;
+            try { await idbOp('readwrite', s => s.put(handle, 'handle')); } catch (e) {}
+            setVinculoUI('ativo');
+            await saveTasks();
+            toast(`Vinculado a ${handle.name}`);
+        } catch (err) {
+            if (err.name === 'AbortError') return;
+            console.error(err);
+            await abrirModal({ titulo: 'Não foi possível vincular',
+                html: `<p>${escapeHtml(err.message)}</p>` + (window.self !== window.top
+                    ? '<p>A página está em uma pré-visualização (iframe). Salve o .html no computador e abra no Chrome/Edge.</p>' : '') });
+        }
+    }
+
+    async function restaurarVinculo() {
+        try {
+            const h = await idbOp('readonly', s => s.get('handle'));
+            if (!h) return;
+            fileHandle = h;
+            if (await h.queryPermission({ mode: 'readwrite' }) === 'granted') { linkAtivo = true; setVinculoUI('ativo'); }
+            else setVinculoUI('reconectar');
+        } catch (e) {}
+    }
+
+    async function saveTasks() {
+        try { localStorage.setItem(LS_TASKS, JSON.stringify(tasks)); } catch (e) { console.error(e); }
+        renderTasks();
+        await gravarNoArquivoVinculado();
+    }
+
+    // ====== Formulário ======
+    function toggleOutro(campo) {
+        const sel = document.getElementById(campo);
+        const inp = document.getElementById(campo + 'Outro');
+        inp.style.display = sel.value === '__outro__' ? 'block' : 'none';
+        if (sel.value === '__outro__') inp.focus();
+    }
+
+    function lerCampoOutro(campo) {
+        const v = document.getElementById(campo).value;
+        return v === '__outro__' ? document.getElementById(campo + 'Outro').value.trim() : v;
+    }
+
+    function preencherCampo(campo, valor, lista) {
+        const sel = document.getElementById(campo), inp = document.getElementById(campo + 'Outro');
+        if (!valor || lista.includes(valor)) { sel.value = valor || ''; inp.value = ''; }
+        else { sel.value = '__outro__'; inp.value = valor; }
+        toggleOutro(campo);
+    }
+
+    function setModoEdicao(task) {
+        editingId = task ? task.id : null;
+        const form = document.getElementById('taskForm');
+        document.getElementById('formTitle').textContent = task ? 'Editar Tarefa' : 'Nova Tarefa';
+        document.getElementById('btnSubmit').textContent = task ? 'Salvar Alterações' : 'Cadastrar Tarefa';
+        document.getElementById('btnCancelEdit').style.display = task ? 'block' : 'none';
+        form.reset();
+        ['sistema', 'taskType'].forEach(c => toggleOutro(c));
+        if (task) {
+            document.getElementById('title').value = task.title;
+            preencherCampo('sistema', task.sistema, SISTEMAS);
+            preencherCampo('taskType', task.type, TIPOS);
+            document.getElementById('priority').value = task.priority;
+            document.getElementById('location').value = task.location;
+            document.getElementById('date').value = task.date;
+            document.getElementById('people').value = task.people.join(', ');
+            document.getElementById('title').focus();
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function editTask(id) { const t = tasks.find(x => x.id === id); if (t) setModoEdicao(t); }
+    document.getElementById('btnCancelEdit').addEventListener('click', () => setModoEdicao(null));
+
+    document.getElementById('taskForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const title = document.getElementById('title').value.trim();
+        const type = lerCampoOutro('taskType');
+        const sistema = lerCampoOutro('sistema');
+        if (!title) return;
+        if (!type) { toast('Informe o tipo da tarefa.', 'erro'); return; }
+        if (document.getElementById('sistema').value === '__outro__' && !sistema) { toast('Informe o sistema / plataforma.', 'erro'); return; }
+
+        const dados = {
+            title, type, sistema,
+            priority: document.getElementById('priority').value,
+            location: document.getElementById('location').value.trim(),
+            date: document.getElementById('date').value,
+            people: document.getElementById('people').value.split(',').map(p => p.trim()).filter(Boolean)
+        };
+        const nota = document.getElementById('note').value.trim();
+
+        if (editingId !== null) {
+            const task = tasks.find(t => t.id === editingId);
+            if (task) { Object.assign(task, dados); addTimeline(task, 'Tarefa editada'); if (nota) addTimeline(task, nota, false); }
+            setModoEdicao(null);
+        } else {
+            const task = { id: novoId(), ...dados, completed: false, completedAt: null, createdAt: agoraIso(), timeline: [] };
+            addTimeline(task, 'Tarefa criada');
+            if (nota) addTimeline(task, nota, false);
+            tasks.unshift(task);
+            setModoEdicao(null);
+        }
+        saveTasks();
+    });
+
+    // ====== Ações nas tarefas ======
+    function changeTaskType(id, novo) {
+        const t = tasks.find(x => x.id === id);
+        if (t && t.type !== novo) { addTimeline(t, `Tipo alterado de "${t.type}" para "${novo}"`); t.type = novo; saveTasks(); }
+    }
+
+    function toggleComplete(id) {
+        const t = tasks.find(x => x.id === id);
+        if (!t) return;
+        t.completed = !t.completed;
+        t.completedAt = t.completed ? agoraIso() : null;
+        addTimeline(t, t.completed ? 'Tarefa concluída' : 'Tarefa reaberta');
+        saveTasks();
+    }
+
+    async function deleteTask(id) {
+        const t = tasks.find(x => x.id === id);
+        if (t && await confirmar(`Excluir a tarefa "${t.title}"?`, 'Excluir')) {
+            tasks = tasks.filter(x => x.id !== id);
+            timelinesAbertas.delete(id);
+            if (editingId === id) setModoEdicao(null);
+            saveTasks();
+        }
+    }
+
+    function addUpdate(id) {
+        const t = tasks.find(x => x.id === id);
+        const inp = document.getElementById('tl-input-' + id);
+        const txt = inp && inp.value.trim();
+        if (!t || !txt) return;
+        timelinesAbertas.add(id);
+        addTimeline(t, txt, false);
+        saveTasks();
+    }
+
+    // ====== Filtros ======
+    function setStatusFilter(filter, btn) {
+        statusFilter = filter;
+        btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTasks();
+    }
+    document.getElementById('searchInput').addEventListener('input', e => { searchTerm = norm(e.target.value); renderTasks(); });
+    document.getElementById('sortSelect').addEventListener('change', e => { sortMode = e.target.value; renderTasks(); });
+    document.getElementById('filtroTipo').addEventListener('change', e => { tipoFilter = e.target.value; renderTasks(); });
+    document.getElementById('filtroSistema').addEventListener('change', e => { sistemaFilter = e.target.value; renderTasks(); });
+
+    function atualizarSelectFiltro(id, rotuloTodos, base, valores, atual) {
+        const sel = document.getElementById(id);
+        const lista = [...base, ...[...new Set(valores.filter(v => v && !base.includes(v)))].sort()];
+        sel.innerHTML = `<option value="todos">${rotuloTodos}</option>` +
+            lista.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        sel.value = lista.includes(atual) ? atual : 'todos';
+        return sel.value;
+    }
+
+    function updateStats() {
+        const done = tasks.filter(t => t.completed).length;
+        document.getElementById('statTotal').textContent = tasks.length;
+        document.getElementById('statUrgent').textContent = tasks.filter(t => t.priority === 'urgente' && !t.completed).length;
+        document.getElementById('statPending').textContent = tasks.length - done;
+        document.getElementById('statDone').textContent = done;
+    }
+
+    function renderTasks() {
+        updateStats();
+        tipoFilter = atualizarSelectFiltro('filtroTipo', 'Todos os tipos', TIPOS, tasks.map(t => t.type), tipoFilter);
+        sistemaFilter = atualizarSelectFiltro('filtroSistema', 'Todos os sistemas', SISTEMAS, tasks.map(t => t.sistema), sistemaFilter);
+
+        const listEl = document.getElementById('taskList');
+        listEl.innerHTML = '';
+        const hoje = hojeLocal();
+
+        let lista = tasks.filter(t => {
+            let ok = true;
+            if (statusFilter === 'pendentes') ok = !t.completed;
+            else if (statusFilter === 'concluidas') ok = t.completed;
+            else if (statusFilter === 'atrasadas') ok = !t.completed && t.date && t.date < hoje;
+            else if (statusFilter !== 'todas') ok = t.priority === statusFilter;
+            if (tipoFilter !== 'todos' && t.type !== tipoFilter) ok = false;
+            if (sistemaFilter !== 'todos' && t.sistema !== sistemaFilter) ok = false;
+            if (searchTerm && ![t.title, t.location, t.sistema, ...t.people].some(s => norm(s).includes(searchTerm))) ok = false;
+            return ok;
+        });
+
+        if (sortMode === 'urgencia') lista.sort((a, b) => urgencias[a.priority].ordem - urgencias[b.priority].ordem);
+        else if (sortMode === 'data') lista.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+
+        if (!lista.length) {
+            listEl.innerHTML = '<div class="empty-state">Nenhuma tarefa encontrada neste filtro.</div>';
+            return;
+        }
+
+        lista.forEach(task => {
+            const prio = urgencias[task.priority];
+            const atrasada = !task.completed && task.date && task.date < hoje;
+            const venceHoje = !task.completed && task.date === hoje;
+            const tipos = TIPOS.includes(task.type) ? TIPOS : [...TIPOS, task.type];
+            const tl = task.timeline;
+            const ultima = tl.length ? ` — última: ${fmtTs(tl[tl.length - 1].ts)}` : '';
+
+            const card = document.createElement('div');
+            card.className = `task-card ${task.completed ? 'completed' : ''} ${atrasada ? 'overdue' : ''}`;
+            card.innerHTML = `
+                <div class="task-header">
+                    <div class="task-title">${escapeHtml(task.title)}</div>
+                    <div class="badges-row">
+                        ${atrasada ? '<span class="badge badge-overdue">⚠️ Atrasada</span>' : venceHoje ? '<span class="badge badge-today">📌 Vence hoje</span>' : ''}
+                        <select class="type-select-inline ${typeClasses[task.type] || 'type-outro'}" title="Alterar tipo" onchange="changeTaskType(${task.id}, this.value)">
+                            ${tipos.map(o => `<option value="${escapeHtml(o)}" ${o === task.type ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+                        </select>
+                        <span class="badge ${prio.class}">${prio.text}</span>
+                        <button class="btn-edit" title="Editar tarefa" onclick="editTask(${task.id})">✎</button>
+                        <button class="btn-delete" title="Excluir tarefa" onclick="deleteTask(${task.id})">✕</button>
+                    </div>
+                </div>
+                <div class="task-meta">
+                    ${task.sistema ? `<div class="meta-item"><span class="sistema-chip">🖥️ ${escapeHtml(task.sistema)}</span></div>` : ''}
+                    <div class="meta-item">📍 <strong>Local:</strong> ${escapeHtml(task.location) || 'Não informado'}</div>
+                    <div class="meta-item">📅 <strong>Data:</strong> ${formatDate(task.date)}</div>
+                </div>
+                ${task.people.length ? `<div class="people-tags">${task.people.map(p => `<span class="person-chip">👤 ${escapeHtml(p)}</span>`).join('')}</div>` : ''}
+
+                <details class="timeline" data-id="${task.id}" ${timelinesAbertas.has(task.id) ? 'open' : ''}>
+                    <summary>🕒 Timeline (${tl.length})${ultima}</summary>
+                    <ul class="tl-list">
+                        ${tl.slice().reverse().map(e => `<li class="${e.txt.startsWith('⚙') ? 'auto' : ''}"><span class="tl-time">${fmtTs(e.ts)}</span><span>${escapeHtml(e.txt)}</span></li>`).join('') || '<li class="auto">Sem registros.</li>'}
+                    </ul>
+                    <div class="tl-add">
+                        <input type="text" id="tl-input-${task.id}" placeholder="Registrar atualização..." onkeydown="if(event.key==='Enter'){event.preventDefault();addUpdate(${task.id});}">
+                        <button type="button" onclick="addUpdate(${task.id})">+ Registrar</button>
+                    </div>
+                </details>
+
+                <div class="task-footer">
+                    <span class="status-text">${task.completed ? `✅ Concluída${task.completedAt ? ' em ' + fmtTs(task.completedAt) : ''}` : '⏳ Pendente'}</span>
+                    <button type="button" class="btn-complete ${task.completed ? 'is-done' : ''}" onclick="toggleComplete(${task.id})">
+                        ${task.completed ? '✔ Concluída (Reabrir)' : '✓ Concluir Tarefa'}
+                    </button>
+                </div>`;
+            card.querySelector('details').addEventListener('toggle', ev => {
+                if (ev.target.open) timelinesAbertas.add(task.id); else timelinesAbertas.delete(task.id);
+            });
+            listEl.appendChild(card);
+        });
+    }
+
+    // ====== Inicialização ======
+    if (window.self !== window.top || !window.isSecureContext) document.getElementById('envBanner').style.display = 'block';
+
+    if (tasks.length === 0 && localStorage.getItem(LS_TASKS) === null) {
+        const ex = {
+            id: 1, title: 'Revisão de protocolos de atendimento e indicadores', sistema: 'Pirâmide', type: 'Acompanhar',
+            priority: 'urgente', location: 'Auditório Principal - Unimed', date: hojeLocal(),
+            people: ['Coordenação Médica', 'Qualidade', 'Enfermagem'], completed: false, completedAt: null,
+            createdAt: agoraIso(), timeline: []
+        };
+        addTimeline(ex, 'Tarefa exemplo criada');
+        tasks = [ex];
+        saveTasks();
+    } else {
+        renderTasks();
+    }
+    restaurarVinculo();
+</script>
+
+</body>
+</html>
