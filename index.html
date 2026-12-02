@@ -426,7 +426,7 @@
         </div>
     </div>
     <div class="storage-controls">
-        <button type="button" class="btn-header" id="btnLinkCsv" onclick="alternarVinculo()" title="Grava automaticamente cada alteração em um arquivo .csv (Chrome/Edge)">
+        <button type="button" class="btn-header" id="btnLinkCsv" onclick="alternarVinculo()" title="Abre o seu arquivo .csv e ativa o auto-salvar: cada alteração é gravada nele (Chrome/Edge)">
             📂 Vincular CSV (Auto-salvar)
         </button>
         <button type="button" class="btn-header" onclick="exportarCsv()" title="Baixar todas as tarefas em CSV (abre no Excel)">
@@ -980,39 +980,89 @@
         await vincularArquivo();
     }
 
+    // Lê o arquivo como UTF-8; se vier com caracteres inválidos (CSV do Excel), tenta Windows-1252
+    async function lerTextoArquivo(file) {
+        const buf = await file.arrayBuffer();
+        const utf8 = new TextDecoder('utf-8').decode(buf);
+        return utf8.includes('\uFFFD') ? new TextDecoder('windows-1252').decode(buf) : utf8;
+    }
+
     async function vincularArquivo() {
-        if (!('showSaveFilePicker' in window)) {
+        if (!('showOpenFilePicker' in window)) {
             await abrirModal({ titulo: 'Navegador não suportado',
                 html: '<p>A gravação automática exige <strong>Chrome</strong> ou <strong>Edge</strong>. Use "Exportar CSV" e "Importar CSV" para salvar e restaurar manualmente.</p>' });
             return;
         }
+        const escolha = await abrirModal({
+            titulo: 'Vincular arquivo CSV',
+            html: '<p>Abra o seu arquivo <strong>.csv</strong> para carregar as tarefas e ativar o <strong>auto-salvar</strong>: cada alteração passa a ser gravada nele automaticamente.</p>' +
+                  '<p style="font-size:.85rem;color:var(--text-muted)">Ainda não tem um arquivo? Crie um novo.</p>',
+            botoes: [{ label: 'Cancelar', valor: null },
+                     { label: 'Criar novo arquivo', valor: 'novo' },
+                     { label: '📂 Abrir meu arquivo', valor: 'abrir', primary: true }]
+        });
+        if (!escolha.valor) return;
+
         try {
-            const handle = await window.showSaveFilePicker({
-                suggestedName: 'tarefas.csv',
-                types: [{ description: 'Planilha CSV', accept: { 'text/csv': ['.csv'] } }]
-            });
-            try {
-                const texto = await (await handle.getFile()).text();
-                if (texto.trim()) {
-                    const existentes = csvParaTarefas(texto);
-                    if (existentes.length) {
+            const tipos = [{ description: 'Planilha CSV', accept: { 'text/csv': ['.csv'], 'text/plain': ['.txt'] } }];
+            let handle;
+            if (escolha.valor === 'novo') {
+                handle = await window.showSaveFilePicker({ suggestedName: 'tarefas.csv', types: tipos });
+            } else {
+                [handle] = await window.showOpenFilePicker({ multiple: false, types: tipos });
+            }
+            // Precisa de permissão de escrita para o auto-salvar funcionar
+            if (await handle.requestPermission({ mode: 'readwrite' }) !== 'granted') {
+                throw new Error('Permissão de edição negada. Autorize a edição do arquivo para ativar o auto-salvar.');
+            }
+
+            // Lê o conteúdo atual do arquivo
+            const texto = await lerTextoArquivo(await handle.getFile());
+            let existentes = [];
+            if (texto.trim()) {
+                try {
+                    existentes = csvParaTarefas(texto);
+                } catch (e) {
+                    if (e.message !== 'Arquivo sem dados.') { // só cabeçalho = tratado como arquivo vazio
                         const r = await abrirModal({
-                            titulo: 'O arquivo já possui dados',
-                            html: `<p>"${escapeHtml(handle.name)}" contém <strong>${existentes.length}</strong> tarefa(s).</p><p>O que deseja fazer?</p>`,
-                            botoes: [{ label: 'Cancelar', valor: null },
-                                     { label: 'Sobrescrever com meus dados', valor: 'sobrescrever' },
-                                     { label: 'Carregar do arquivo', valor: 'carregar', primary: true }]
+                            titulo: 'Arquivo não reconhecido',
+                            html: `<p>Não foi possível ler "${escapeHtml(handle.name)}" como um CSV deste painel (${escapeHtml(e.message)}).</p>` +
+                                  '<p>Se continuar, o conteúdo dele será <strong>sobrescrito</strong> com as tarefas atuais.</p>',
+                            botoes: [{ label: 'Cancelar', valor: null }, { label: 'Sobrescrever', valor: 'ok', danger: true }]
                         });
-                        if (!r.valor) return;
-                        if (r.valor === 'carregar') tasks = existentes;
+                        if (r.valor !== 'ok') return;
                     }
                 }
-            } catch (e) { /* arquivo vazio/inválido: será sobrescrito */ }
+            }
+
+            let msg = `Vinculado a ${handle.name}`;
+            if (existentes.length) {
+                if (tasks.length) {
+                    const r = await abrirModal({
+                        titulo: 'Carregar dados do arquivo',
+                        html: `<p>O arquivo tem <strong>${existentes.length}</strong> tarefa(s) e o navegador tem <strong>${tasks.length}</strong>.</p>` +
+                              '<p><strong>Usar só o arquivo</strong> substitui as tarefas do navegador. <strong>Mesclar</strong> junta as duas listas.</p>',
+                        botoes: [{ label: 'Cancelar', valor: null },
+                                 { label: 'Mesclar', valor: 'mesclar' },
+                                 { label: 'Usar só o arquivo', valor: 'arquivo', primary: true }]
+                    });
+                    if (!r.valor) return;
+                    if (r.valor === 'arquivo') tasks = existentes;
+                    else {
+                        const ids = new Set(existentes.map(t => t.id));
+                        tasks = [...existentes, ...tasks.filter(t => !ids.has(t.id))];
+                    }
+                } else {
+                    tasks = existentes;
+                }
+                msg = `${handle.name} vinculado: ${tasks.length} tarefa(s) carregadas. Auto-salvar ativo.`;
+            }
+
             fileHandle = handle; linkAtivo = true;
             try { await idbOp('readwrite', s => s.put(handle, 'handle')); } catch (e) {}
             setVinculoUI('ativo');
             await saveTasks();
-            toast(`Vinculado a ${handle.name}`);
+            toast(msg);
         } catch (err) {
             if (err.name === 'AbortError') return;
             console.error(err);
